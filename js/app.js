@@ -457,10 +457,11 @@
     function waterTypesHTML() {
         return `<div class="mini-grid">${VQ.waterTypes.map(w => `<div class="mini"><div class="ic">${w.icon}</div><h5>${w.title}</h5><p>${w.text}</p></div>`).join('')}</div>`;
     }
-    function caseHTML(cs, open = false) {
+    function caseHTML(cs, open = false, shared) {
         return `<details class="case" ${open ? 'open' : ''}>
             <summary>
-                <div><div class="tag ${cs.kind}">${cs.kind === 'air' ? 'Air' : 'Water'} · ${cs.years}</div><h4>${cs.place}</h4></div>
+                <div><div class="tag ${cs.kind}">${cs.kind === 'air' ? 'Air' : 'Water'} · ${cs.years}</div><h4>${cs.place}</h4>
+                ${shared && shared.length ? `<div class="fit">Same as here: ${shared.map(t => (VQ.traitLabels[t] || t).replace(/^\S+\s/, '')).join(' · ')}</div>` : ''}</div>
                 <div class="result"><b>${cs.stat}</b><span>${cs.unit}</span></div>
                 ${ICONS.chev}
             </summary>
@@ -694,14 +695,131 @@
         </div>`;
     }
 
+    // ---------- City matching ----------
+    // Known profile for listed Indian cities; otherwise traits are estimated from live data.
+    function cityProfile(c) {
+        const known = VQ.cityProfiles[c.name];
+        if (known) return { ...known, estimated: false };
+        const traits = [];
+        if (c.no2 > WHO.no2 * 1.6) traits.push('traffic');
+        if (c.pm25 != null && c.pm10 && c.pm25 / c.pm10 < 0.45 && c.pm10 > 50) traits.push('dust');
+        if (c.lat > 20 && [10, 11, 0, 1].includes(new Date().getMonth()) && c.pm25 > 35) traits.push('inversion');
+        if (c.dust > 30) traits.push('dust');
+        return { traits: [...new Set(traits)], about: 'No local profile yet, so these traits are estimated from live readings.', ncap: null, estimated: true };
+    }
+
+    function liveBoost(c) {
+        const b = {};
+        if (c.no2 > WHO.no2 * 1.6) b.traffic = 1;
+        if (c.dust > 30 || (c.pm25 / c.pm10 < 0.45 && c.pm10 > 50)) b.dust = 1;
+        return b;
+    }
+
+    function matchCases(c, profile) {
+        const boost = liveBoost(c);
+        return VQ.caseStudies
+            .filter(cs => cs.place.split(',')[0] !== c.name)
+            .map(cs => {
+                const shared = cs.traits.filter(t => profile.traits.includes(t));
+                const score = shared.length + shared.reduce((s, t) => s + (boost[t] || 0), 0) * 0.5;
+                return { cs, shared, score };
+            })
+            .filter(m => m.shared.length)
+            .sort((a, b) => b.score - a.score || b.shared.length - a.shared.length);
+    }
+
+    function indianPeer(c, profile) {
+        const pool = [
+            ...Object.entries(VQ.cityProfiles).map(([name, p]) => ({ name, ...p })),
+            ...VQ.indianPeers
+        ].filter(p => p.name !== c.name && p.ncap && p.ncap[1] < p.ncap[0]);
+        const scored = pool.map(p => ({ p, shared: p.traits.filter(t => profile.traits.includes(t)), gain: (p.ncap[0] - p.ncap[1]) / p.ncap[0] }))
+            .filter(x => x.shared.length >= Math.min(2, profile.traits.length) && x.gain >= 0.25)
+            .sort((a, b) => b.shared.length - a.shared.length || b.gain - a.gain);
+        return scored[0] || null;
+    }
+
+    const chips = traits => traits.map(t => `<span class="tchip">${VQ.traitLabels[t] || t}</span>`).join('');
+
+    function ncapRow(name, ncap) {
+        const [a, b] = ncap;
+        const pct = Math.round((b - a) / a * 100);
+        const better = pct < 0;
+        const max = Math.max(a, b);
+        return `
+        <div class="ncap">
+            <div class="ncap-row"><span>2017-18</span><span class="ncap-bar"><i style="width:${a / max * 100}%"></i></span><b>${a}</b></div>
+            <div class="ncap-row"><span>2023-24</span><span class="ncap-bar"><i class="${better ? 'good' : 'bad'}" style="width:${b / max * 100}%"></i></span><b>${b}</b></div>
+            <div class="ncap-verdict ${better ? 'good' : 'bad'}">${better ? `▼ ${Math.abs(pct)}% cleaner` : pct === 0 ? 'No change' : `▲ ${pct}% worse`} <span>annual PM10, µg/m³ · national limit 60</span></div>
+        </div>`;
+    }
+
     function actHTML(c) {
         const bi = Math.max(0, bandIndex(c.aqi));
+        const prof = cityProfile(c);
+        const matches = matchCases(c, prof);
+        const airM = matches.filter(m => m.cs.kind === 'air').slice(0, 3);
+        const waterM = matches.filter(m => m.cs.kind === 'water').slice(0, 2);
+        const peer = indianPeer(c, prof);
+        const byId = id => VQ.caseStudies.find(x => x.id === id);
+        const actions = [];
+        prof.traits.forEach(t => (VQ.traitActions[t] || []).forEach(a => { if (!actions.some(x => x.text === a.text)) actions.push(a); }));
+        const showCalendar = prof.traits.includes('igp') || (prof.traits.includes('inversion') && c.lat > 23.5);
+        const m = new Date().getMonth();
+        const nowIdx = [8, 9].includes(m) ? 0 : [10, 11, 0].includes(m) ? 1 : [2, 3, 4, 5].includes(m) ? 2 : 3;
+        const nm = esc(c.name);
+
         return `
         <div class="section">
             <div class="section-h">Precautions for today <small>AQI ${fmt(c.aqi)}</small></div>
             <ul class="checklist">${VQ.precautions[bi].map(p => `<li>${p}</li>`).join('')}</ul>
         </div>
-        ${solutionsHTML(state.caseFilter)}`;
+
+        <div class="section">
+            <div class="section-h">${nm}’s situation ${prof.estimated ? '<small>estimated</small>' : ''}</div>
+            <div class="profile-card">
+                <p>${prof.about}</p>
+                <div class="tchips">${prof.traits.length ? chips(prof.traits) : '<span class="note">No strong traits detected.</span>'}</div>
+                ${prof.ncap ? `<div class="ncap-h">Official track record under India’s National Clean Air Programme</div>${ncapRow(c.name, prof.ncap)}
+                    <div class="src-line">Source: <a href="${VQ.NCAP_SOURCE[1]}" target="_blank" rel="noopener">${VQ.NCAP_SOURCE[0]} ↗</a></div>` : ''}
+            </div>
+        </div>
+
+        ${airM.length ? `<div class="section">
+            <div class="section-h">Cities like ${nm} that fixed their air <small>best match first</small></div>
+            ${airM.map((x, i) => caseHTML(x.cs, i === 0, x.shared)).join('')}
+        </div>` : ''}
+
+        ${waterM.length ? `<div class="section">
+            <div class="section-h">Similar places that cleaned their water</div>
+            ${waterM.map(x => caseHTML(x.cs, false, x.shared)).join('')}
+        </div>` : ''}
+
+        ${peer ? `<div class="section">
+            <div class="section-h">Indian city with the same problems that improved</div>
+            <div class="profile-card">
+                <div class="peer-top"><b>${esc(peer.p.name)}</b><span class="tchips">${chips(peer.shared)}</span></div>
+                <p>${peer.p.about}</p>
+                ${ncapRow(peer.p.name, peer.p.ncap)}
+                ${peer.p.caveat ? `<div class="case"><div class="caveat" style="margin:10px 0 0">⚠️ ${peer.p.caveat[0]} <a href="${peer.p.caveat[1]}" target="_blank" rel="noopener">ThePrint ↗</a></div></div>` : ''}
+                <div class="src-line">Same national programme and funding as ${nm}. Source: <a href="${VQ.NCAP_SOURCE[1]}" target="_blank" rel="noopener">${VQ.NCAP_SOURCE[0]} ↗</a></div>
+            </div>
+        </div>` : ''}
+
+        ${actions.length ? `<div class="section">
+            <div class="section-h">Action plan for ${nm} <small>VaayuQ suggestion</small></div>
+            <ol class="actions">${actions.slice(0, 6).map(a => {
+                const p = a.proof && byId(a.proof);
+                return `<li><span>${a.text}</span>${p ? `<em>Proven in ${p.place.split(',')[0]}</em>` : ''}</li>`;
+            }).join('')}</ol>
+        </div>` : ''}
+
+        ${showCalendar ? `<div class="section">
+            <div class="section-h">When to act <small>North India calendar</small></div>
+            ${VQ.seasonal.map((s, i) => `<div class="season ${i === nowIdx ? 'now' : ''}"><b>${s.months}</b><span>${s.text}</span></div>`).join('')}
+        </div>` : ''}
+
+        <button class="link-btn" type="button" data-topic="solutions">See all ${VQ.caseStudies.length} case studies →</button>`;
     }
 
     // ---------- River view ----------
@@ -780,7 +898,9 @@
     // ======================= Search =======================
     let active = -1;
     function searchItems(q) {
+        const rank = name => { const n = name.toLowerCase(); return n.startsWith(q) ? 0 : n.split(/[\s(]+/).some(w => w.startsWith(q)) ? 1 : 2; };
         const cityHits = (state.cityData.length ? state.cityData : cities).filter(c => c.name.toLowerCase().includes(q))
+            .sort((a, b) => rank(a.name) - rank(b.name))
             .map(c => ({ type: 'city', c, label: c.name, sub: c.aqi != null ? `AQI ${c.aqi} · ${band(c.aqi).label}` : (c.in ? 'India' : 'World') }));
         const riverHits = rivers.map((r, i) => ({ r, i })).filter(({ r }) => (r.name + ' ' + r.place).toLowerCase().includes(q))
             .map(({ r, i }) => ({ type: 'river', i, label: `${r.name} river`, sub: r.place }));

@@ -10,7 +10,7 @@ It shows live air quality, 7-day trends, likely pollution causes, river levels a
 - **Trends:** 24-hour line and 7-day bar charts for AQI or PM2.5, plus the cleanest and worst hour of the day.
 - **Causes:** rule-based "likely drivers" from live data (smoke vs dust, NO₂, calm winds, humidity, crop-burning and inversion seasons, overnight build-up), plus common sources.
 - **Water:** 13 river gauge points on major Indian rivers. Today's flow vs the 5-year seasonal normal, a 30-day + 7-day forecast chart, rainfall, water pollution types, causes and precautions.
-- **Act:** precautions matched to today's AQI, sourced case studies (Beijing, London, Delhi CNG, Mexico City, Singapore River, Rhine), a phased playbook for Indian cities, and a seasonal timing calendar.
+- **Act, matched to each city:** every Indian city has a profile (coastal, port, heavy industry, coal, Indo-Gangetic Plain, winter inversion, household fuel, traffic, dust, river) and its official NCAP PM10 record (2017-18 vs 2023-24). The app ranks 13 sourced case studies by shared traits (e.g. Visakhapatnam → Kitakyushu, LA/Long Beach ports, Ulsan; Patna → Beijing, Delhi CNG, Kraków), picks an Indian peer with the same traits that improved under NCAP (e.g. Thoothukudi, Varanasi), and builds an action plan where each step names the city that proved it.
 - **From space:** NOAA-20 VIIRS aerosol layer and a live AOD → PM2.5 regression.
 - **Responsive:** floating side sheet on desktop, draggable bottom sheet on phones.
 

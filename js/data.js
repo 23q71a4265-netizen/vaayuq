@@ -227,3 +227,194 @@ VQ.seasonal = [
     { months: 'Mar – Jun', text: 'Dry, windy months: focus on dust from roads, construction and open land.' },
     { months: 'Jun – Sep', text: 'Monsoon: air is cleaner, but sewage overflows peak. Prioritise drains and river outfalls.' }
 ];
+
+// ======================= City matching =======================
+// Traits describe the situation that drives a city's pollution. Case studies and
+// Indian cities share the same vocabulary, so the app can match like with like.
+VQ.traitLabels = {
+    coastal: '🌊 Coastal', port: '⚓ Major port', heavy: '🏭 Heavy industry', coal: '⛏️ Coal & power',
+    igp: '🌾 Indo-Gangetic Plain', inversion: '🌫️ Winter inversion', household: '🔥 Household fuel burning',
+    traffic: '🚗 Heavy traffic', dust: '🏗️ Dust-prone', river: '💧 River city'
+};
+
+// More real turnarounds, chosen to match Indian city types.
+VQ.caseStudies.push(
+    {
+        id: 'kitakyushu', kind: 'air', place: 'Kitakyushu, Japan', years: '1960s – 1980s',
+        stat: 'Sea of Death → 100+ fish species', unit: 'Dokai Bay revived; blue skies back',
+        what: [
+            'Mothers’ groups measured soot themselves and campaigned with the film “We Want Our Blue Sky Back” (1965).',
+            'City pollution-prevention ordinance (1971) and pollution agreements with each steel, chemical and power plant.',
+            'Factories treated wastewater; Dokai Bay’s toxic sludge was dredged by the mid-1970s.',
+            'Industry stayed and modernised; the city later became Japan’s first “Eco-Town”.'
+        ],
+        why: 'Citizens, companies and the city worked together, and plants cut pollution with better technology instead of shutting down.',
+        caveat: 'It took about two decades and heavy investment by industry.',
+        sources: [
+            ['UNEP', 'https://www.unep.org/news-and-stories/story/model-city-japan-helping-asian-cities-go-green'],
+            ['Kitakyushu City', 'https://www.city.kitakyushu.lg.jp/kankyou/file_0264.html']
+        ]
+    },
+    {
+        id: 'ulsan', kind: 'water', place: 'Ulsan, South Korea', years: '1987 – 2011',
+        stat: 'BOD 11.3 → 1.9 ppm', unit: 'Taehwa River, 1996 → 2011 (Grade 1)',
+        what: [
+            'Separate sewer system from 1987 to stop household wastewater flowing into the river.',
+            'Dredged about 500,000 tonnes of polluted sludge from the riverbed (2003–2005).',
+            'Declared “Eco-Polis Ulsan” (2004) with a dedicated Taehwa River master plan (2005).',
+            'Salmon and migratory birds have returned.'
+        ],
+        why: 'Korea’s biggest industrial city kept its refineries, shipyards and car plants but cut sewage and sludge at the source.',
+        caveat: 'Industrial chemicals (PAHs) are still monitored in the lower river near petrochemical plants.',
+        sources: [
+            ['Asia Business Daily', 'https://www.asiae.co.kr/en/article/2023081108491944588'],
+            ['Korea JoongAng Daily', 'https://www.koreajoongangdaily.com/korea/in-five-years-taehwa-river-in-ulsan-transformed/10033748']
+        ]
+    },
+    {
+        id: 'sanpedro', kind: 'air', place: 'Los Angeles & Long Beach ports, USA', years: '2006 – 2024',
+        stat: '−90% diesel soot', unit: 'port-related diesel PM since 2005, with trade growing',
+        what: [
+            'Joint Clean Air Action Plan (2006) by the two neighbouring ports, with numeric targets.',
+            'Cleaner trucks, cargo-handling equipment, harbour craft and ships.',
+            'Emissions measured every year against a 2005 baseline and published.'
+        ],
+        why: 'Ports set targets they could measure and enforce through leases and rules, without cutting cargo.',
+        caveat: 'NOₓ fell less (about 70%); zero-emission equipment is still scaling up.',
+        sources: [
+            ['AJOT', 'https://www.ajot.com/news/san-pedro-bay-ports-mark-20-years-of-landmark-clean-air-action-plan'],
+            ['Port of Los Angeles', 'https://portoflosangeles.org/references/2024-news-releases/news_100424_emissions_inventory']
+        ]
+    },
+    {
+        id: 'hongkong', kind: 'air', place: 'Hong Kong', years: '2012 – 2019',
+        stat: 'First in Asia', unit: 'to make ships burn ≤0.5% sulphur fuel at berth (2015)',
+        what: [
+            '2012: ships switching to cleaner fuel at berth got half off port dues.',
+            '2015: switching became mandatory at berth; fuel samples are tested.',
+            '2019: rule extended to all vessels in Hong Kong waters.'
+        ],
+        why: 'Ships were the city’s largest emission source, so it used a reward first and a rule after.',
+        caveat: 'Works best when neighbouring ports adopt the same rules.',
+        sources: [
+            ['Hong Kong Govt', 'https://www.news.gov.hk/en/categories/environment/html/2015/10/20151023_143908.shtml'],
+            ['HK EPD', 'https://www.epd.gov.hk/epd/english/environmentinhk/air/prob_solutions/guide-air-pollution-control-fuel-for-vessels-regulation.html']
+        ]
+    },
+    {
+        id: 'krakow', kind: 'air', place: 'Kraków, Poland', years: '2012 – 2020',
+        stat: '−45%', unit: 'PM2.5 and PM10, winter 2012/13 → 2019/20',
+        what: [
+            'Citizen group Kraków Smog Alert turned public anger into a legal campaign (2012–13).',
+            'Help for households to replace coal and wood stoves.',
+            'From September 2019, a total ban on burning coal and wood, plus an app to report violators.'
+        ],
+        why: 'Winter smog came mostly from household stoves, so the city targeted that one source directly.',
+        caveat: 'Bad winter days still happen; poorer households need support to switch fuels.',
+        sources: [
+            ['Notes from Poland', 'https://notesfrompoland.com/2021/01/28/pioneering-anti-smog-measures-improve-air-in-one-of-polands-most-polluted-cities/'],
+            ['ClientEarth', 'https://www.clientearth.org/latest/legal-actions/see-latest-legal-work/poland-s-top-court-upholds-solid-fuel-ban-for-krakow/']
+        ]
+    },
+    {
+        id: 'seoul', kind: 'air', place: 'Seoul, South Korea', years: '2003 – 2024',
+        stat: '60 → 32 µg/m³', unit: 'PM10 over two decades (−47%)',
+        what: [
+            'Special Act on Seoul Metropolitan Air Quality (2003) with targets for the whole capital region.',
+            'About 8,900 diesel buses converted to CNG and cleaner fuels (2006–2014).',
+            'Older diesel trucks retrofitted or retired.'
+        ],
+        why: 'The city named diesel buses as a major source and changed the whole fleet.',
+        caveat: 'Ozone is now rising, and pollution blown in from outside still matters.',
+        sources: [
+            ['Korea Times', 'https://www.koreatimes.co.kr/southkorea/society/20260506/seouls-air-clears-as-fine-dust-drops-40-over-2-decades'],
+            ['Seoul Solution', 'https://seoulsolution.kr/en/node/3510']
+        ]
+    },
+    {
+        id: 'santiago', kind: 'air', place: 'Santiago, Chile', years: '1997 – today',
+        stat: 'Fewer smog episodes', unit: 'sustained trend under decontamination plans since 1997',
+        what: [
+            'A city in a mountain basin with a low winter inversion, much like Delhi.',
+            'Modernised public transport and restricted polluting vehicles.',
+            'Banned wood-burning heaters in winter; forecasts trigger emergency curbs on bad days.'
+        ],
+        why: 'Long-term plans renewed over 30 years, aimed at traffic, industry and home heating together.',
+        caveat: 'Poor ventilation means the challenge is not over.',
+        sources: [
+            ['The Guardian (via CR2)', 'https://www.cr2.cl/lifting-black-cloud-smog-bound-city-cut-dangerous-levels-air-pollution-the-guardian/']
+        ]
+    }
+);
+
+// Traits of every case study.
+(() => {
+    const T = {
+        beijing: ['inversion', 'coal', 'household', 'traffic', 'heavy'],
+        london: ['traffic'],
+        delhi: ['traffic', 'igp', 'inversion'],
+        mexico: ['inversion', 'traffic', 'heavy', 'dust'],
+        singapore: ['coastal', 'port', 'river'],
+        rhine: ['heavy', 'river'],
+        kitakyushu: ['coastal', 'port', 'heavy', 'coal'],
+        ulsan: ['coastal', 'port', 'heavy', 'river'],
+        sanpedro: ['coastal', 'port', 'traffic'],
+        hongkong: ['coastal', 'port', 'traffic'],
+        krakow: ['household', 'inversion', 'coal'],
+        seoul: ['traffic'],
+        santiago: ['inversion', 'traffic', 'household']
+    };
+    VQ.caseStudies.forEach(c => { c.traits = T[c.id] || []; });
+})();
+
+// Official NCAP record: annual PM10 (µg/m³), FY 2017-18 → FY 2023-24 (MoEFCC / PIB, Nov 2024).
+VQ.NCAP_SOURCE = ['MoEFCC NCAP data (PIB)', 'https://static.pib.gov.in/WriteReadData/specificdocs/documents/2024/nov/doc20241128458601.pdf'];
+
+VQ.cityProfiles = {
+    'Visakhapatnam': { traits: ['coastal', 'port', 'heavy', 'coal'], about: 'Coastal port city with a steel plant, an oil refinery, pharma units and a coal-fired power station nearby.', ncap: [76, 120] },
+    'Delhi': { traits: ['igp', 'inversion', 'traffic', 'household', 'dust'], about: 'Landlocked megacity on the Indo-Gangetic Plain: traffic, construction dust, crop smoke and winter inversions.', ncap: [241, 208] },
+    'Mumbai': { traits: ['coastal', 'port', 'traffic', 'heavy'], about: 'Coastal megacity with major ports, refineries and dense traffic; sea breezes help but construction dust is rising.', ncap: [161, 94] },
+    'Kolkata': { traits: ['port', 'igp', 'traffic', 'household', 'river'], about: 'River-port city at the eastern end of the Indo-Gangetic Plain, on the Hooghly.', ncap: [147, 94] },
+    'Chennai': { traits: ['coastal', 'port', 'traffic', 'heavy'], about: 'Coastal city with ports, thermal power and petrochemical industry to the north.', ncap: [66, 63] },
+    'Bengaluru': { traits: ['traffic', 'dust'], about: 'Inland plateau city where traffic and construction dust dominate.', ncap: [92, 70] },
+    'Hyderabad': { traits: ['traffic', 'dust', 'heavy'], about: 'Fast-growing plateau city with heavy traffic, construction and a large pharma industry.', ncap: [110, 81] },
+    'Ahmedabad': { traits: ['heavy', 'traffic', 'dust', 'river'], about: 'Industrial city on the Sabarmati with dry, dusty conditions.', ncap: [164, 98] },
+    'Pune': { traits: ['traffic', 'dust'], about: 'Growing city with heavy two-wheeler traffic and construction.', ncap: [102, 98] },
+    'Jaipur': { traits: ['dust', 'traffic'], about: 'Dry city on the edge of the Thar Desert; windblown dust is a big factor.', ncap: [172, 148] },
+    'Lucknow': { traits: ['igp', 'inversion', 'traffic', 'household'], about: 'Indo-Gangetic Plain city with winter inversions and household fuel burning.', ncap: [253, 137] },
+    'Kanpur': { traits: ['igp', 'inversion', 'heavy', 'household', 'river'], about: 'Industrial Ganga city with tanneries, winter inversions and household fuel burning.', ncap: [227, 125] },
+    'Patna': { traits: ['igp', 'inversion', 'household', 'river'], about: 'Ganga city in the Indo-Gangetic Plain; brick kilns, household fuel and winter inversions.', ncap: [172, 178] },
+    'Chandigarh': { traits: ['igp', 'inversion', 'traffic'], about: 'Planned city near Punjab’s crop-burning belt, with winter inversions.', ncap: [114, 116] },
+    'Bhubaneswar': { traits: ['traffic', 'dust', 'heavy'], about: 'Growing state capital near Odisha’s mining and industrial belt.', ncap: [85, 114] },
+    'Guwahati': { traits: ['inversion', 'river', 'traffic'], about: 'City in the Brahmaputra valley; hills trap pollution on calm winter days.', ncap: [103, 119] },
+    'Kochi': { traits: ['coastal', 'port', 'heavy', 'river'], about: 'Port city with an oil refinery and chemical industry along its backwaters.', ncap: null },
+    'Vijayawada': { traits: ['river', 'traffic', 'dust'], about: 'City on the Krishna river with traffic and construction growth.', ncap: [91, 61] },
+    'Thiruvananthapuram': { traits: ['coastal', 'traffic'], about: 'Coastal capital where sea breezes keep air relatively clean; traffic is the main source.', ncap: null },
+    'Varanasi': { traits: ['igp', 'inversion', 'household', 'river', 'traffic'], about: 'Ganga city on the Indo-Gangetic Plain with dense old-city traffic and winter inversions.', ncap: [230, 73], caveat: ['Some experts say gaps in Varanasi’s monitoring may overstate the gain.', 'https://theprint.in/environment/reports-say-varanasi-has-the-best-air-quality-among-cities-but-there-are-gaps-in-data-collection/2050298'] },
+    'Sriharikota (ISRO SDSC)': { traits: ['coastal'], about: 'Barrier island launch site with little local industry; sea breezes keep air clean.', ncap: null }
+};
+
+// Extra Indian peers (not on the map) with strong NCAP results, same data source.
+VQ.indianPeers = [
+    { name: 'Thoothukudi (Tuticorin)', traits: ['coastal', 'port', 'heavy', 'coal'], about: 'Port city with thermal power and heavy industry.', ncap: [123, 57] },
+    { name: 'Dhanbad', traits: ['coal', 'heavy', 'dust'], about: 'Coal-mining city; plans covered coal transport roads and green belts.', ncap: [315, 138] },
+    { name: 'Agra', traits: ['igp', 'inversion', 'traffic', 'river'], about: 'Yamuna city on the Indo-Gangetic Plain.', ncap: [202, 116] },
+    { name: 'Rajkot', traits: ['dust', 'heavy', 'traffic'], about: 'Dry industrial city in Saurashtra.', ncap: [150, 92] },
+    { name: 'Tiruchirappalli (Trichy)', traits: ['traffic', 'river', 'dust'], about: 'Cauvery river city.', ncap: [88, 47] }
+];
+
+// What to do, by trait, and which real city proved it works.
+VQ.traitActions = {
+    port: [{ text: 'Make ships switch to low-sulphur fuel at berth, starting with a port-dues discount.', proof: 'hongkong' },
+           { text: 'Set a joint port clean-air plan with yearly published targets for trucks, cranes and harbour craft.', proof: 'sanpedro' }],
+    heavy: [{ text: 'Sign plant-by-plant pollution agreements with continuous stack monitoring.', proof: 'kitakyushu' }],
+    coal: [{ text: 'Cover coal storage and transport; move power and heating away from coal.', proof: 'beijing' }],
+    river: [{ text: 'Separate sewers and dredge toxic sludge so the river can recover.', proof: 'ulsan' }],
+    coastal: [{ text: 'Treat industrial and town wastewater before it reaches the sea or bay.', proof: 'kitakyushu' }],
+    household: [{ text: 'Help homes switch from wood, dung and coal to LPG or electric, then enforce a ban.', proof: 'krakow' }],
+    traffic: [{ text: 'Convert buses and autos to CNG or electric.', proof: 'delhi' },
+              { text: 'Charge old polluting vehicles in a low-emission zone.', proof: 'london' }],
+    inversion: [{ text: 'Forecast smog episodes and trigger emergency curbs before they peak.', proof: 'santiago' }],
+    igp: [{ text: 'Coordinate with neighbouring districts and states, because smog is regional.', proof: 'beijing' }],
+    dust: [{ text: 'Pave road shoulders, cover construction sites and use mechanised sweeping (NCAP priority).', proof: null }]
+};
