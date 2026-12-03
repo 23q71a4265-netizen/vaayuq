@@ -1,46 +1,62 @@
-# VaayuQ – AirVision Monitor
+# VaayuQ – Air & Water Quality Monitor
 
-Web-based air quality monitor built for **Bharat Antariksh Hackathon 2025**.
-It shows live air quality, weather and satellite aerosol data on an interactive map, with a focus on Indian cities.
+Map-first web app built for **Bharat Antariksh Hackathon 2025**.
+It shows live air quality, 7-day trends, likely pollution causes, river levels and proven clean-up solutions, with a focus on Indian cities.
 
 ## Features
 
-- **Mission-control UI:** dark space theme, animated AQI gauge, live KPI cards, city search, India/World rankings, mobile-friendly layout.
-- **Live data** for 38 cities (20 Indian, 18 global), refreshed every 30 minutes.
-- **Click anywhere** on the map to fetch real conditions for that exact point.
-- **Pollutants:** US AQI, PM2.5, PM10, NO₂, O₃, dust, aerosol optical depth (AOD).
-- **Weather:** temperature, humidity, wind speed.
-- **Satellite AOD layer:** daily NOAA-20 VIIRS Deep Blue aerosol optical depth from NASA GIBS.
-- **AOD → PM2.5 estimate:** a linear regression fitted live across all cities, showing how satellite-style AOD can estimate ground-level PM2.5.
+- **Live map:** 38 cities (21 Indian) colour-coded by AQI. Click anywhere for data at that exact point.
+- **Search:** cities and rivers, with keyboard navigation.
+- **Trends:** 24-hour line and 7-day bar charts for AQI or PM2.5, plus the cleanest and worst hour of the day.
+- **Causes:** rule-based "likely drivers" from live data (smoke vs dust, NO₂, calm winds, humidity, crop-burning and inversion seasons, overnight build-up), plus common sources.
+- **Water:** 13 river gauge points on major Indian rivers. Today's flow vs the 5-year seasonal normal, a 30-day + 7-day forecast chart, rainfall, water pollution types, causes and precautions.
+- **Act:** precautions matched to today's AQI, sourced case studies (Beijing, London, Delhi CNG, Mexico City, Singapore River, Rhine), a phased playbook for Indian cities, and a seasonal timing calendar.
+- **From space:** NOAA-20 VIIRS aerosol layer and a live AOD → PM2.5 regression.
+- **Responsive:** floating side sheet on desktop, draggable bottom sheet on phones.
 
 ## Data sources
 
 | Data | Source | Key needed |
 |------|--------|-----------|
-| Air quality (CAMS model) | [Open-Meteo Air Quality API](https://open-meteo.com/en/docs/air-quality-api) | No |
-| Weather | [Open-Meteo Forecast API](https://open-meteo.com/en/docs) | No |
+| Air quality + hourly history (CAMS model) | [Open-Meteo Air Quality API](https://open-meteo.com/en/docs/air-quality-api) | No |
+| Weather, rainfall | [Open-Meteo Forecast API](https://open-meteo.com/en/docs) | No |
+| River discharge (GloFAS model) | [Open-Meteo Flood API](https://open-meteo.com/en/docs/flood-api) | No |
 | Satellite AOD tiles | [NASA GIBS](https://nasa-gibs.github.io/gibs-api-docs/) – `VIIRS_NOAA20_AOD_Deep_Blue_Land_Ocean` | No |
 | Base map | OpenStreetMap via Leaflet | No |
+| Charts | Chart.js 4 | – |
+
+Case-study figures link to their official or research sources inside the app (`js/data.js`).
+
+## Project structure
+
+```
+index.html      page shell
+css/styles.css  design system and layout
+js/data.js      cities, rivers, content, case studies
+js/app.js       map, API calls, charts, views
+```
 
 ## Run locally
 
-No build step. Open `index.html` in a browser, or serve it:
+No build step:
 
 ```bash
 python3 -m http.server 8000
-# then open http://localhost:8000
+# open http://localhost:8000
 ```
 
 ## Notes and limits
 
 - AQI shown is the **US EPA AQI**, not India's CPCB NAQI.
-- City values come from the CAMS forecast model, not ground stations.
-- The AOD → PM2.5 model is a prototype. Real training should use CPCB ground-station PM2.5 paired with satellite AOD (e.g. INSAT-3D/3DR via MOSDAC, or MODIS/VIIRS).
+- City values come from the CAMS model, not ground stations.
+- River flow is modelled discharge (GloFAS), not a gauge-station water level.
+- "Likely drivers" are rule-based, not a formal source-apportionment study.
+- The playbook and timing calendar are VaayuQ suggestions drawn from the case studies.
+- The free Open-Meteo tier limits requests per minute; heavy simultaneous use may briefly show a "busy" message.
 
 ## Roadmap
 
-- 24-hour and 7-day trend charts per city.
-- India NAQI calculation.
-- ISRO MOSDAC INSAT-3DR AOD integration.
-- ML model trained on CPCB station data.
-- Split CSS/JS into separate files; deploy on GitHub Pages.
+- India NAQI calculation from CPCB breakpoints.
+- CPCB ground-station data and ISRO MOSDAC INSAT-3DR AOD.
+- ML model for PM2.5 trained on station data.
+- Water quality (BOD, DO, coliform) from CPCB monitoring.
