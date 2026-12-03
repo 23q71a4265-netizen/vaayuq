@@ -5,6 +5,7 @@ It shows live air quality, weather and satellite aerosol data on an interactive 
 
 ## Features
 
+- **Mission-control UI:** dark space theme, animated AQI gauge, live KPI cards, city search, India/World rankings, mobile-friendly layout.
 - **Live data** for 38 cities (20 Indian, 18 global), refreshed every 30 minutes.
 - **Click anywhere** on the map to fetch real conditions for that exact point.
 - **Pollutants:** US AQI, PM2.5, PM10, NO₂, O₃, dust, aerosol optical depth (AOD).
