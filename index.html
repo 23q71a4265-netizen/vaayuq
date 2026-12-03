@@ -3,14 +3,10 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Global Air Quality Monitor</title>
+    <title>VaayuQ – Air Quality Monitor</title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.css" />
     <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
 
         body {
             font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
@@ -20,7 +16,7 @@
         }
 
         .container {
-            max-width: 1200px;
+            max-width: 1280px;
             margin: 0 auto;
             background: rgba(255, 255, 255, 0.95);
             border-radius: 20px;
@@ -40,10 +36,8 @@
         .header::before {
             content: '';
             position: absolute;
-            top: -50%;
-            left: -50%;
-            width: 200%;
-            height: 200%;
+            top: -50%; left: -50%;
+            width: 200%; height: 200%;
             background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 70%);
             animation: pulse 4s ease-in-out infinite;
         }
@@ -53,239 +47,183 @@
             50% { transform: scale(1.1); opacity: 0.8; }
         }
 
-        .header h1 {
-            font-size: 2.5em;
-            margin-bottom: 10px;
-            position: relative;
-            z-index: 1;
-        }
+        .header h1 { font-size: 2.5em; margin-bottom: 10px; position: relative; z-index: 1; }
+        .header p { font-size: 1.2em; opacity: 0.9; position: relative; z-index: 1; }
 
-        .header p {
-            font-size: 1.2em;
-            opacity: 0.9;
-            position: relative;
-            z-index: 1;
+        .status-bar {
+            background: #2e7d32;
+            color: #fff;
+            font-size: 0.9em;
+            padding: 8px 20px;
+            display: flex;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+        .status-bar.error { background: #c62828; }
+        .status-bar button {
+            background: rgba(255,255,255,0.2);
+            color: #fff;
+            border: 1px solid rgba(255,255,255,0.5);
+            border-radius: 6px;
+            padding: 2px 10px;
+            cursor: pointer;
         }
 
         .main-content {
             display: grid;
-            grid-template-columns: 1fr 350px;
-            gap: 0;
-            height: 600px;
+            grid-template-columns: 1fr 380px;
+            height: 640px;
         }
 
-        .map-container {
-            position: relative;
-            height: 100%;
-        }
-
-        #map {
-            height: 100%;
-            width: 100%;
-            border-radius: 0;
-        }
+        .map-container { position: relative; height: 100%; }
+        #map { height: 100%; width: 100%; }
 
         .info-panel {
             background: #f8f9fa;
-            padding: 30px;
+            padding: 24px;
             border-left: 3px solid #4CAF50;
             overflow-y: auto;
         }
 
-        .location-info {
-            margin-bottom: 30px;
-        }
+        .location-info h3 { color: #333; margin-bottom: 15px; font-size: 1.3em; }
 
-        .location-info h3 {
-            color: #333;
-            margin-bottom: 15px;
-            font-size: 1.4em;
-        }
-
-        .aqi-display {
+        .card {
             background: white;
             border-radius: 15px;
-            padding: 20px;
-            margin-bottom: 20px;
-            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
-            text-align: center;
-        }
-
-        .aqi-value {
-            font-size: 3em;
-            font-weight: bold;
-            margin-bottom: 10px;
-        }
-
-        .aqi-label {
-            font-size: 1.2em;
-            margin-bottom: 5px;
-        }
-
-        .aqi-description {
-            font-size: 0.9em;
-            opacity: 0.7;
-        }
-
-        .weather-info {
-            background: white;
-            border-radius: 15px;
-            padding: 20px;
+            padding: 18px;
+            margin-bottom: 16px;
             box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
         }
+        .card h4 { margin-bottom: 12px; color: #333; }
+
+        .aqi-display { text-align: center; }
+        .aqi-value { font-size: 3em; font-weight: bold; margin-bottom: 6px; text-shadow: 0 1px 2px rgba(0,0,0,0.25); }
+        .aqi-label { font-size: 1.1em; margin-bottom: 4px; }
+        .aqi-description { font-size: 0.95em; opacity: 0.75; }
+
+        .metric-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+        .metric {
+            background: #f4f6f8;
+            border-radius: 10px;
+            padding: 10px;
+        }
+        .metric .label { font-size: 0.8em; color: #666; }
+        .metric .value { font-size: 1.2em; font-weight: 600; color: #222; }
+        .metric .unit { font-size: 0.75em; color: #777; font-weight: normal; }
 
         .weather-item {
             display: flex;
             justify-content: space-between;
             align-items: center;
-            padding: 10px 0;
+            padding: 8px 0;
             border-bottom: 1px solid #eee;
         }
+        .weather-item:last-child { border-bottom: none; }
+        .weather-icon { font-size: 1.4em; margin-right: 10px; }
 
-        .weather-item:last-child {
-            border-bottom: none;
-        }
+        .space-card { border-left: 4px solid #3f51b5; }
+        .space-card p { font-size: 0.85em; color: #555; line-height: 1.5; margin-top: 8px; }
+        .big-number { font-size: 1.6em; font-weight: 700; color: #3f51b5; }
 
-        .weather-icon {
-            font-size: 1.5em;
-            margin-right: 10px;
-        }
+        .source-note { font-size: 0.75em; color: #888; line-height: 1.4; }
 
         .legend {
             position: absolute;
-            bottom: 20px;
-            left: 20px;
+            bottom: 20px; left: 20px;
             background: rgba(255, 255, 255, 0.95);
-            padding: 15px;
+            padding: 12px 15px;
             border-radius: 10px;
             box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
             z-index: 1000;
+            font-size: 0.85em;
         }
-
-        .legend h4 {
-            margin-bottom: 10px;
-            color: #333;
-        }
-
-        .legend-item {
-            display: flex;
-            align-items: center;
-            margin-bottom: 5px;
-        }
-
+        .legend h4 { margin-bottom: 8px; color: #333; }
+        .legend-item { display: flex; align-items: center; margin-bottom: 4px; }
         .legend-color {
-            width: 20px;
-            height: 20px;
+            width: 16px; height: 16px;
             border-radius: 50%;
-            margin-right: 10px;
+            margin-right: 8px;
             border: 2px solid #fff;
             box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
         }
 
-        .loading {
-            text-align: center;
-            padding: 20px;
-            color: #666;
-        }
-
+        .loading { text-align: center; padding: 20px; color: #666; }
         .spinner {
             border: 4px solid #f3f3f3;
             border-top: 4px solid #4CAF50;
             border-radius: 50%;
-            width: 40px;
-            height: 40px;
+            width: 40px; height: 40px;
             animation: spin 1s linear infinite;
             margin: 0 auto 15px;
         }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
 
-        @keyframes spin {
-            0% { transform: rotate(0deg); }
-            100% { transform: rotate(360deg); }
+        .error-box {
+            background: #ffebee;
+            color: #b71c1c;
+            border-radius: 10px;
+            padding: 14px;
         }
 
         .instructions {
             background: #e8f5e8;
-            padding: 20px;
+            padding: 16px;
             border-radius: 10px;
-            margin-bottom: 20px;
+            margin-bottom: 18px;
             border-left: 4px solid #4CAF50;
         }
-
-        .instructions h4 {
-            color: #2e7d32;
-            margin-bottom: 10px;
-        }
-
-        .instructions p {
-            color: #4a4a4a;
-            line-height: 1.5;
-        }
+        .instructions h4 { color: #2e7d32; margin-bottom: 8px; }
+        .instructions p { color: #4a4a4a; line-height: 1.5; font-size: 0.92em; }
 
         @media (max-width: 768px) {
-            .main-content {
-                grid-template-columns: 1fr;
-                grid-template-rows: 400px auto;
-            }
-            
-            .header h1 {
-                font-size: 2em;
-            }
-            
-            .container {
-                margin: 10px;
-            }
+            .main-content { grid-template-columns: 1fr; grid-template-rows: 420px auto; height: auto; }
+            .header h1 { font-size: 2em; }
+            .container { margin: 10px; }
+            .legend { font-size: 0.75em; }
         }
     </style>
 </head>
 <body>
     <div class="container">
         <div class="header">
-            <h1>🌍 Global Air Quality Monitor</h1>
-            <p>Real-time air quality data for cities worldwide</p>
+            <h1>🌍 VaayuQ Air Quality Monitor</h1>
+            <p>Live air quality, weather and satellite aerosol data — focus on India</p>
         </div>
-        
+
+        <div class="status-bar" id="status-bar">
+            <span id="status-text">Loading live data…</span>
+            <button id="refresh-btn" type="button">↻ Refresh</button>
+        </div>
+
         <div class="main-content">
             <div class="map-container">
                 <div id="map"></div>
                 <div class="legend">
-                    <h4>AQI Scale</h4>
-                    <div class="legend-item">
-                        <div class="legend-color" style="background-color: #00E400;"></div>
-                        <span>Good (0-50)</span>
-                    </div>
-                    <div class="legend-item">
-                        <div class="legend-color" style="background-color: #FFFF00;"></div>
-                        <span>Moderate (51-100)</span>
-                    </div>
-                    <div class="legend-item">
-                        <div class="legend-color" style="background-color: #FF7E00;"></div>
-                        <span>Unhealthy for Sensitive (101-150)</span>
-                    </div>
-                    <div class="legend-item">
-                        <div class="legend-color" style="background-color: #FF0000;"></div>
-                        <span>Unhealthy (151-200)</span>
-                    </div>
-                    <div class="legend-item">
-                        <div class="legend-color" style="background-color: #8F3F97;"></div>
-                        <span>Very Unhealthy (201-300)</span>
-                    </div>
-                    <div class="legend-item">
-                        <div class="legend-color" style="background-color: #7E0023;"></div>
-                        <span>Hazardous (300+)</span>
-                    </div>
+                    <h4>US AQI Scale</h4>
+                    <div class="legend-item"><div class="legend-color" style="background-color: #00E400;"></div><span>Good (0-50)</span></div>
+                    <div class="legend-item"><div class="legend-color" style="background-color: #FFFF00;"></div><span>Moderate (51-100)</span></div>
+                    <div class="legend-item"><div class="legend-color" style="background-color: #FF7E00;"></div><span>Unhealthy for Sensitive (101-150)</span></div>
+                    <div class="legend-item"><div class="legend-color" style="background-color: #FF0000;"></div><span>Unhealthy (151-200)</span></div>
+                    <div class="legend-item"><div class="legend-color" style="background-color: #8F3F97;"></div><span>Very Unhealthy (201-300)</span></div>
+                    <div class="legend-item"><div class="legend-color" style="background-color: #7E0023;"></div><span>Hazardous (300+)</span></div>
                 </div>
             </div>
-            
+
             <div class="info-panel">
                 <div class="instructions">
                     <h4>How to use:</h4>
-                    <p>Click on any city marker on the map to view detailed air quality and weather information for that location.</p>
+                    <p>Click a city marker, or click anywhere on the map, to load live air quality and weather for that spot. Turn on the <b>Satellite AOD</b> layer (top-right) to see aerosols seen from space.</p>
                 </div>
-                
+
                 <div class="location-info">
-                    <h3>📍 Select a Location</h3>
                     <div id="info-content">
-                        <p>Click on a city marker to view air quality data and weather conditions.</p>
+                        <h3>📍 Select a Location</h3>
+                        <p>Click a city marker to view air quality data and weather conditions.</p>
                     </div>
                 </div>
             </div>
@@ -294,40 +232,86 @@
 
     <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
     <script>
-        // Initialize map
-        const map = L.map('map').setView([20, 0], 2);
-        
-        // Add tile layer
-        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-            attribution: '© OpenStreetMap contributors'
-        }).addTo(map);
+        // ---------- Config ----------
+        const AQ_API = 'https://air-quality-api.open-meteo.com/v1/air-quality';
+        const WX_API = 'https://api.open-meteo.com/v1/forecast';
+        const AQ_VARS = 'us_aqi,pm2_5,pm10,nitrogen_dioxide,ozone,aerosol_optical_depth,dust';
+        const WX_VARS = 'temperature_2m,relative_humidity_2m,wind_speed_10m';
+        const REFRESH_MS = 30 * 60 * 1000; // data updates hourly; refresh every 30 min
 
-        // Sample cities with simulated air quality data
+        // Indian cities first (hackathon focus), then major world cities.
         const cities = [
-            {name: 'New York', lat: 40.7128, lng: -74.0060, aqi: 85, temp: 22, humidity: 65, wind: 12},
-            {name: 'London', lat: 51.5074, lng: -0.1278, aqi: 72, temp: 15, humidity: 78, wind: 8},
-            {name: 'Tokyo', lat: 35.6762, lng: 139.6503, aqi: 45, temp: 24, humidity: 72, wind: 6},
-            {name: 'Delhi', lat: 28.7041, lng: 77.1025, aqi: 168, temp: 35, humidity: 45, wind: 4},
-            {name: 'Beijing', lat: 39.9042, lng: 116.4074, aqi: 156, temp: 18, humidity: 55, wind: 10},
-            {name: 'São Paulo', lat: -23.5505, lng: -46.6333, aqi: 78, temp: 25, humidity: 68, wind: 7},
-            {name: 'Mumbai', lat: 19.0760, lng: 72.8777, aqi: 142, temp: 32, humidity: 85, wind: 5},
-            {name: 'Cairo', lat: 30.0444, lng: 31.2357, aqi: 134, temp: 28, humidity: 35, wind: 9},
-            {name: 'Sydney', lat: -33.8688, lng: 151.2093, aqi: 32, temp: 20, humidity: 60, wind: 11},
-            {name: 'Los Angeles', lat: 34.0522, lng: -118.2437, aqi: 95, temp: 26, humidity: 70, wind: 8},
-            {name: 'Paris', lat: 48.8566, lng: 2.3522, aqi: 68, temp: 17, humidity: 75, wind: 6},
-            {name: 'Moscow', lat: 55.7558, lng: 37.6173, aqi: 89, temp: 12, humidity: 58, wind: 13},
-            {name: 'Bangkok', lat: 13.7563, lng: 100.5018, aqi: 178, temp: 33, humidity: 80, wind: 3},
-            {name: 'Lagos', lat: 6.5244, lng: 3.3792, aqi: 145, temp: 30, humidity: 82, wind: 4},
-            {name: 'Mexico City', lat: 19.4326, lng: -99.1332, aqi: 112, temp: 21, humidity: 55, wind: 7},
-            {name: 'Karachi', lat: 24.8607, lng: 67.0011, aqi: 187, temp: 34, humidity: 75, wind: 6},
-            {name: 'Jakarta', lat: -6.2088, lng: 106.8456, aqi: 165, temp: 31, humidity: 85, wind: 4},
-            {name: 'Buenos Aires', lat: -34.6118, lng: -58.3960, aqi: 73, temp: 19, humidity: 65, wind: 9},
-            {name: 'Dhaka', lat: 23.8103, lng: 90.4125, aqi: 195, temp: 29, humidity: 88, wind: 3},
-            {name: 'Istanbul', lat: 41.0082, lng: 28.9784, aqi: 91, temp: 20, humidity: 70, wind: 8}
+            {name: 'Visakhapatnam', lat: 17.6868, lng: 83.2185},
+            {name: 'Delhi', lat: 28.7041, lng: 77.1025},
+            {name: 'Mumbai', lat: 19.0760, lng: 72.8777},
+            {name: 'Kolkata', lat: 22.5726, lng: 88.3639},
+            {name: 'Chennai', lat: 13.0827, lng: 80.2707},
+            {name: 'Bengaluru', lat: 12.9716, lng: 77.5946},
+            {name: 'Hyderabad', lat: 17.3850, lng: 78.4867},
+            {name: 'Ahmedabad', lat: 23.0225, lng: 72.5714},
+            {name: 'Pune', lat: 18.5204, lng: 73.8567},
+            {name: 'Jaipur', lat: 26.9124, lng: 75.7873},
+            {name: 'Lucknow', lat: 26.8467, lng: 80.9462},
+            {name: 'Kanpur', lat: 26.4499, lng: 80.3319},
+            {name: 'Patna', lat: 25.5941, lng: 85.1376},
+            {name: 'Chandigarh', lat: 30.7333, lng: 76.7794},
+            {name: 'Bhubaneswar', lat: 20.2961, lng: 85.8245},
+            {name: 'Guwahati', lat: 26.1445, lng: 91.7362},
+            {name: 'Kochi', lat: 9.9312, lng: 76.2673},
+            {name: 'Vijayawada', lat: 16.5062, lng: 80.6480},
+            {name: 'Thiruvananthapuram', lat: 8.5241, lng: 76.9366},
+            {name: 'Sriharikota (ISRO SDSC)', lat: 13.7199, lng: 80.2304},
+            {name: 'New York', lat: 40.7128, lng: -74.0060},
+            {name: 'London', lat: 51.5074, lng: -0.1278},
+            {name: 'Tokyo', lat: 35.6762, lng: 139.6503},
+            {name: 'Beijing', lat: 39.9042, lng: 116.4074},
+            {name: 'São Paulo', lat: -23.5505, lng: -46.6333},
+            {name: 'Cairo', lat: 30.0444, lng: 31.2357},
+            {name: 'Sydney', lat: -33.8688, lng: 151.2093},
+            {name: 'Los Angeles', lat: 34.0522, lng: -118.2437},
+            {name: 'Paris', lat: 48.8566, lng: 2.3522},
+            {name: 'Moscow', lat: 55.7558, lng: 37.6173},
+            {name: 'Bangkok', lat: 13.7563, lng: 100.5018},
+            {name: 'Lagos', lat: 6.5244, lng: 3.3792},
+            {name: 'Mexico City', lat: 19.4326, lng: -99.1332},
+            {name: 'Karachi', lat: 24.8607, lng: 67.0011},
+            {name: 'Jakarta', lat: -6.2088, lng: 106.8456},
+            {name: 'Buenos Aires', lat: -34.6118, lng: -58.3960},
+            {name: 'Dhaka', lat: 23.8103, lng: 90.4125},
+            {name: 'Istanbul', lat: 41.0082, lng: 28.9784}
         ];
 
-        // Function to get AQI color
+        // ---------- Map ----------
+        const map = L.map('map').setView([22, 80], 4);
+
+        const baseMap = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            attribution: '© OpenStreetMap contributors',
+            maxZoom: 18
+        }).addTo(map);
+
+        // Satellite aerosol optical depth: NOAA-20 VIIRS Deep Blue, via NASA GIBS.
+        // Uses yesterday (UTC) because today's global composite is still filling in.
+        const satDate = new Date(Date.now() - 24 * 3600 * 1000).toISOString().slice(0, 10);
+        const aodLayer = L.tileLayer(
+            'https://gibs.earthdata.nasa.gov/wmts/epsg3857/best/VIIRS_NOAA20_AOD_Deep_Blue_Land_Ocean/default/' +
+            satDate + '/GoogleMapsCompatible_Level6/{z}/{y}/{x}.png', {
+                attribution: 'AOD: NASA GIBS / NOAA-20 VIIRS (' + satDate + ')',
+                maxNativeZoom: 6,
+                maxZoom: 18,
+                opacity: 0.65
+            });
+
+        const markerLayer = L.layerGroup().addTo(map);
+
+        L.control.layers(
+            { 'Street map': baseMap },
+            { ['Satellite AOD (VIIRS, ' + satDate + ')']: aodLayer, 'City markers': markerLayer },
+            { collapsed: false }
+        ).addTo(map);
+
+        // ---------- Helpers ----------
         function getAQIColor(aqi) {
+            if (aqi == null) return '#9e9e9e';
             if (aqi <= 50) return '#00E400';
             if (aqi <= 100) return '#FFFF00';
             if (aqi <= 150) return '#FF7E00';
@@ -336,8 +320,8 @@
             return '#7E0023';
         }
 
-        // Function to get AQI description
         function getAQIDescription(aqi) {
+            if (aqi == null) return 'No data';
             if (aqi <= 50) return 'Good';
             if (aqi <= 100) return 'Moderate';
             if (aqi <= 150) return 'Unhealthy for Sensitive Groups';
@@ -346,120 +330,211 @@
             return 'Hazardous';
         }
 
-        // Function to get weather icon
         function getWeatherIcon(temp) {
+            if (temp == null) return '🌡️';
             if (temp > 30) return '☀️';
             if (temp > 20) return '🌤️';
             if (temp > 10) return '⛅';
             return '🌨️';
         }
 
-        // Add markers for each city
-        cities.forEach(city => {
-            const marker = L.circleMarker([city.lat, city.lng], {
-                radius: 10,
-                fillColor: getAQIColor(city.aqi),
-                color: '#fff',
-                weight: 2,
-                opacity: 1,
-                fillOpacity: 0.8
-            }).addTo(map);
-
-            // Add popup and click event
-            marker.bindPopup(`<b>${city.name}</b><br/>AQI: ${city.aqi}`);
-            
-            marker.on('click', function() {
-                showCityInfo(city);
-            });
-        });
-
-        // Function to show city information
-        function showCityInfo(city) {
-            const infoContent = document.getElementById('info-content');
-            
-            // Show loading
-            infoContent.innerHTML = `
-                <div class="loading">
-                    <div class="spinner"></div>
-                    Loading data for ${city.name}...
-                </div>
-            `;
-            
-            // Simulate loading delay
-            setTimeout(() => {
-                infoContent.innerHTML = `
-                    <h3>📍 ${city.name}</h3>
-                    
-                    <div class="aqi-display">
-                        <div class="aqi-value" style="color: ${getAQIColor(city.aqi)}">${city.aqi}</div>
-                        <div class="aqi-label">Air Quality Index</div>
-                        <div class="aqi-description">${getAQIDescription(city.aqi)}</div>
-                    </div>
-                    
-                    <div class="weather-info">
-                        <h4 style="margin-bottom: 15px; color: #333;">🌡️ Weather Conditions</h4>
-                        
-                        <div class="weather-item">
-                            <span><span class="weather-icon">${getWeatherIcon(city.temp)}</span>Temperature</span>
-                            <strong>${city.temp}°C</strong>
-                        </div>
-                        
-                        <div class="weather-item">
-                            <span><span class="weather-icon">💧</span>Humidity</span>
-                            <strong>${city.humidity}%</strong>
-                        </div>
-                        
-                        <div class="weather-item">
-                            <span><span class="weather-icon">💨</span>Wind Speed</span>
-                            <strong>${city.wind} km/h</strong>
-                        </div>
-                        
-                        <div class="weather-item">
-                            <span><span class="weather-icon">🌍</span>Location</span>
-                            <strong>${city.lat.toFixed(2)}, ${city.lng.toFixed(2)}</strong>
-                        </div>
-                    </div>
-                `;
-            }, 800);
+        function escapeHTML(s) {
+            return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
         }
 
-        // Add map click event for coordinates
-        map.on('click', function(e) {
-            const lat = e.latlng.lat.toFixed(4);
-            const lng = e.latlng.lng.toFixed(4);
-            
-            // Simulate data for clicked location
-            const simulatedAQI = Math.floor(Math.random() * 300) + 1;
-            const simulatedTemp = Math.floor(Math.random() * 40) + 5;
-            const simulatedHumidity = Math.floor(Math.random() * 60) + 30;
-            const simulatedWind = Math.floor(Math.random() * 20) + 1;
-            
-            showCityInfo({
-                name: `Location (${lat}, ${lng})`,
-                lat: parseFloat(lat),
-                lng: parseFloat(lng),
-                aqi: simulatedAQI,
-                temp: simulatedTemp,
-                humidity: simulatedHumidity,
-                wind: simulatedWind
+        function fmt(v, digits = 0) {
+            return (v == null || Number.isNaN(v)) ? '–' : Number(v).toFixed(digits);
+        }
+
+        function setStatus(text, isError = false) {
+            document.getElementById('status-text').textContent = text;
+            document.getElementById('status-bar').classList.toggle('error', isError);
+        }
+
+        // Open-Meteo accepts comma-separated coordinates and returns an array.
+        async function fetchJSON(url) {
+            const res = await fetch(url);
+            if (!res.ok) throw new Error('HTTP ' + res.status);
+            return res.json();
+        }
+
+        async function fetchConditions(points) {
+            const lat = points.map(p => p.lat.toFixed(4)).join(',');
+            const lng = points.map(p => p.lng.toFixed(4)).join(',');
+            const q = `latitude=${lat}&longitude=${lng}`;
+            const [aq, wx] = await Promise.all([
+                fetchJSON(`${AQ_API}?${q}&current=${AQ_VARS}`),
+                fetchJSON(`${WX_API}?${q}&current=${WX_VARS}`)
+            ]);
+            const aqArr = Array.isArray(aq) ? aq : [aq];
+            const wxArr = Array.isArray(wx) ? wx : [wx];
+            return points.map((p, i) => {
+                const a = (aqArr[i] && aqArr[i].current) || {};
+                const w = (wxArr[i] && wxArr[i].current) || {};
+                return {
+                    ...p,
+                    time: a.time,
+                    aqi: a.us_aqi,
+                    pm25: a.pm2_5,
+                    pm10: a.pm10,
+                    no2: a.nitrogen_dioxide,
+                    o3: a.ozone,
+                    aod: a.aerosol_optical_depth,
+                    dust: a.dust,
+                    temp: w.temperature_2m,
+                    humidity: w.relative_humidity_2m,
+                    wind: w.wind_speed_10m
+                };
             });
+        }
+
+        // ---------- AOD -> PM2.5 model ----------
+        // Simple least-squares fit PM2.5 = a * AOD + b across all loaded cities.
+        // Prototype of the satellite-to-ground estimation idea; swap in CPCB
+        // ground-station PM2.5 and satellite AOD for real training.
+        let aodModel = null;
+
+        function fitAodModel(rows) {
+            const pts = rows.filter(r => r.aod != null && r.pm25 != null);
+            const n = pts.length;
+            if (n < 5) return null;
+            const mx = pts.reduce((s, r) => s + r.aod, 0) / n;
+            const my = pts.reduce((s, r) => s + r.pm25, 0) / n;
+            let sxy = 0, sxx = 0, syy = 0;
+            pts.forEach(r => {
+                sxy += (r.aod - mx) * (r.pm25 - my);
+                sxx += (r.aod - mx) ** 2;
+                syy += (r.pm25 - my) ** 2;
+            });
+            if (sxx === 0 || syy === 0) return null;
+            const a = sxy / sxx;
+            const b = my - a * mx;
+            const r2 = (sxy * sxy) / (sxx * syy);
+            return { a, b, r2, n };
+        }
+
+        function estimatePM25(aod) {
+            if (!aodModel || aod == null) return null;
+            return Math.max(0, aodModel.a * aod + aodModel.b);
+        }
+
+        // ---------- Rendering ----------
+        let cityData = [];
+
+        function renderMarkers() {
+            markerLayer.clearLayers();
+            cityData.forEach(city => {
+                const marker = L.circleMarker([city.lat, city.lng], {
+                    radius: 9,
+                    fillColor: getAQIColor(city.aqi),
+                    color: '#fff',
+                    weight: 2,
+                    opacity: 1,
+                    fillOpacity: 0.85,
+                    bubblingMouseEvents: false // don't also trigger the map click handler
+                });
+                marker.bindPopup(`<b>${escapeHTML(city.name)}</b><br/>US AQI: ${fmt(city.aqi)}<br/>PM2.5: ${fmt(city.pm25, 1)} µg/m³`);
+                marker.on('click', () => showCityInfo(city));
+                markerLayer.addLayer(marker);
+            });
+        }
+
+        function showLoading(name) {
+            document.getElementById('info-content').innerHTML = `
+                <div class="loading">
+                    <div class="spinner"></div>
+                    Loading data for ${escapeHTML(name)}…
+                </div>`;
+        }
+
+        function showError(msg) {
+            document.getElementById('info-content').innerHTML =
+                `<div class="error-box">⚠️ ${escapeHTML(msg)}</div>`;
+        }
+
+        function showCityInfo(c) {
+            const est = estimatePM25(c.aod);
+            const updated = c.time ? new Date(c.time + 'Z').toLocaleString() : '–';
+            const modelHTML = aodModel
+                ? `<div>Estimated PM2.5 from AOD</div>
+                   <div class="big-number">${fmt(est, 1)} <span class="unit">µg/m³</span></div>
+                   <p>Fit: PM2.5 = ${fmt(aodModel.a, 1)} × AOD + ${fmt(aodModel.b, 1)}
+                      (R² = ${fmt(aodModel.r2, 2)}, n = ${aodModel.n} cities).
+                      Compare with the model PM2.5 above.</p>`
+                : `<p>Not enough data yet to fit the AOD model.</p>`;
+
+            document.getElementById('info-content').innerHTML = `
+                <h3>📍 ${escapeHTML(c.name)}</h3>
+
+                <div class="card aqi-display">
+                    <div class="aqi-value" style="color: ${getAQIColor(c.aqi)}">${fmt(c.aqi)}</div>
+                    <div class="aqi-label">US Air Quality Index</div>
+                    <div class="aqi-description">${getAQIDescription(c.aqi)}</div>
+                </div>
+
+                <div class="card">
+                    <h4>🧪 Pollutants</h4>
+                    <div class="metric-grid">
+                        <div class="metric"><div class="label">PM2.5</div><div class="value">${fmt(c.pm25, 1)} <span class="unit">µg/m³</span></div></div>
+                        <div class="metric"><div class="label">PM10</div><div class="value">${fmt(c.pm10, 1)} <span class="unit">µg/m³</span></div></div>
+                        <div class="metric"><div class="label">NO₂</div><div class="value">${fmt(c.no2, 1)} <span class="unit">µg/m³</span></div></div>
+                        <div class="metric"><div class="label">O₃</div><div class="value">${fmt(c.o3, 1)} <span class="unit">µg/m³</span></div></div>
+                        <div class="metric"><div class="label">Dust</div><div class="value">${fmt(c.dust, 1)} <span class="unit">µg/m³</span></div></div>
+                        <div class="metric"><div class="label">Aerosol Optical Depth</div><div class="value">${fmt(c.aod, 2)}</div></div>
+                    </div>
+                </div>
+
+                <div class="card space-card">
+                    <h4>🛰️ From Space: AOD → PM2.5</h4>
+                    ${modelHTML}
+                </div>
+
+                <div class="card">
+                    <h4>🌡️ Weather Conditions</h4>
+                    <div class="weather-item"><span><span class="weather-icon">${getWeatherIcon(c.temp)}</span>Temperature</span><strong>${fmt(c.temp, 1)}°C</strong></div>
+                    <div class="weather-item"><span><span class="weather-icon">💧</span>Humidity</span><strong>${fmt(c.humidity)}%</strong></div>
+                    <div class="weather-item"><span><span class="weather-icon">💨</span>Wind Speed</span><strong>${fmt(c.wind, 1)} km/h</strong></div>
+                    <div class="weather-item"><span><span class="weather-icon">🌍</span>Location</span><strong>${c.lat.toFixed(2)}, ${c.lng.toFixed(2)}</strong></div>
+                </div>
+
+                <p class="source-note">Air quality: CAMS forecast model via Open-Meteo, hourly (data time ${escapeHTML(updated)}).
+                Weather: Open-Meteo. Satellite layer: NASA GIBS / NOAA-20 VIIRS.</p>
+            `;
+        }
+
+        // ---------- Data loading ----------
+        async function loadAllCities() {
+            setStatus('Loading live data…');
+            try {
+                cityData = await fetchConditions(cities);
+                aodModel = fitAodModel(cityData);
+                renderMarkers();
+                const withData = cityData.filter(c => c.aqi != null).length;
+                setStatus(`Live data for ${withData}/${cities.length} cities · updated ${new Date().toLocaleTimeString()}`);
+            } catch (err) {
+                console.error(err);
+                setStatus('Could not load live data (' + err.message + '). Check your connection and press Refresh.', true);
+            }
+        }
+
+        map.on('click', async (e) => {
+            const lat = e.latlng.lat;
+            const lng = e.latlng.wrap().lng;
+            const name = `Location (${lat.toFixed(3)}, ${lng.toFixed(3)})`;
+            showLoading(name);
+            try {
+                const [point] = await fetchConditions([{ name, lat, lng }]);
+                showCityInfo(point);
+            } catch (err) {
+                console.error(err);
+                showError('Could not load data for this point: ' + err.message);
+            }
         });
 
-        // Add some animation effects
-        setTimeout(() => {
-            map.eachLayer(layer => {
-                if (layer instanceof L.CircleMarker) {
-                    layer.setStyle({
-                        radius: 12
-                    });
-                    setTimeout(() => {
-                        layer.setStyle({
-                            radius: 10
-                        });
-                    }, 200);
-                }
-            });
-        }, 1000);
+        document.getElementById('refresh-btn').addEventListener('click', loadAllCities);
+
+        loadAllCities();
+        setInterval(loadAllCities, REFRESH_MS);
     </script>
 </body>
 </html>
